@@ -58,6 +58,7 @@ struct ShouldForwardParamTestCaseBundle {
     std::uint32_t called;
     bool isAdmin;
     bool expected;
+    bool mockedContains = false;
 };
 
 struct ShouldForwardParameterTest : public RPCForwardingProxyTest,
@@ -147,22 +148,44 @@ generateTestValuesForParametersTest()
         {
             .testName = "ShouldForwardReturnsTrueIfCurrentLedgerSpecified",
             .apiVersion = 2u,
-            .method = "anymethod",
+            .method = "account_info",
             .testJson = R"JSON({"ledger_index": "current"})JSON",
             .mockedIsClioOnly = !isClioOnly,
             .called = 1,
             .isAdmin = !isAdmin,
             .expected = shouldForward,
+            .mockedContains = true,
+        },
+        {
+            .testName = "ShouldForwardReturnsFalseIfCurrentLedgerSpecifiedForUnknownMethod",
+            .apiVersion = 2u,
+            .method = "stop",
+            .testJson = R"JSON({"ledger_index": "current"})JSON",
+            .mockedIsClioOnly = !isClioOnly,
+            .called = 1,
+            .isAdmin = !isAdmin,
+            .expected = !shouldForward,
         },
         {
             .testName = "ShouldForwardReturnsTrueIfClosedLedgerSpecified",
             .apiVersion = 2u,
-            .method = "anymethod",
+            .method = "account_info",
             .testJson = R"JSON({"ledger_index": "closed"})JSON",
             .mockedIsClioOnly = !isClioOnly,
             .called = 1,
             .isAdmin = !isAdmin,
             .expected = shouldForward,
+            .mockedContains = true,
+        },
+        {
+            .testName = "ShouldForwardReturnsFalseIfClosedLedgerSpecifiedForUnknownMethod",
+            .apiVersion = 2u,
+            .method = "stop",
+            .testJson = R"JSON({"ledger_index": "closed"})JSON",
+            .mockedIsClioOnly = !isClioOnly,
+            .called = 1,
+            .isAdmin = !isAdmin,
+            .expected = !shouldForward,
         },
         {
             .testName = "ShouldForwardReturnsTrueIfAccountInfoWithQueueSpecified",
@@ -325,6 +348,7 @@ TEST_P(ShouldForwardParameterTest, Test)
     ON_CALL(*rawHandlerProviderPtr, isClioOnly(_))
         .WillByDefault(Return(testBundle.mockedIsClioOnly));
     EXPECT_CALL(*rawHandlerProviderPtr, isClioOnly(method)).Times(testBundle.called);
+    ON_CALL(*rawHandlerProviderPtr, contains(_)).WillByDefault(Return(testBundle.mockedContains));
 
     runSpawn([&](auto yield) {
         auto const ctx = web::Context{

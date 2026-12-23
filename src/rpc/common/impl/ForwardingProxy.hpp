@@ -50,7 +50,7 @@ public:
         if (isProxied(ctx.method))
             return true;
 
-        if (specifiesCurrentOrClosedLedger(request))
+        if (specifiesCurrentOrClosedLedger(request) and validHandler(ctx.method))
             return true;
 
         if (isForcedForward(ctx))

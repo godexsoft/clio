@@ -238,6 +238,7 @@ TEST_P(RPCEngineFlowParameterTest, Test)
     }
 
     EXPECT_CALL(*handlerProvider, isClioOnly).WillOnce(Return(false));
+    ON_CALL(*handlerProvider, contains).WillByDefault(Return(true));
 
     if (testBundle.isUnknownCmd.has_value()) {
         if (testBundle.isUnknownCmd.value()) {

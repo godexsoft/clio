@@ -16,6 +16,9 @@ Clio needs access to an `xrpld` server in order to work. The following configura
 
    - A port to handle gRPC requests, with the IP(s) of Clio specified in the `secure_gateway` entry
 
+> [!WARNING]
+> Clio forwards some requests to `xrpld`. Add Clio's IP to `secure_gateway` only, never to the `admin` list of the WebSocket port Clio connects to; otherwise forwarded requests run with admin privileges on `xrpld`. The `port_ws_admin_local` port in the `xrpld` example config grants admin to `127.0.0.1`, so use it only for local development.
+
 The example configs of [xrpld](https://github.com/XRPLF/xrpld/blob/develop/cfg/xrpld-example.cfg) and [Clio](../docs/examples/config/example-config.json) are set up in a way that minimal changes are required. However, if you want to view all configuration keys available in Clio, see [config-description.md](./config-description.md).
 
 When running locally, the only change needed is to uncomment the `port_grpc` section of the `xrpld` config.
